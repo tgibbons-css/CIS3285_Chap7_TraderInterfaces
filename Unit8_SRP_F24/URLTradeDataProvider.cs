@@ -17,6 +17,31 @@ public class URLTradeDataProvider : ITradeDataProvider
     {
         logger.LogMessage("Reading trade data from URL: " + url);
         // -------------- Add your code here to fetch trade data from the URL and return it as an IEnumerable<string> --------------
-        throw new NotImplementedException();
+
+        List<string> tradeData = new List<string>();
+
+        using (HttpClient client = new HttpClient())
+        {
+            HttpResponseMessage response = client.GetAsync(url).Result;
+
+            if (!response.IsSuccessStatusCode)
+            {
+                logger.LogMessage("Error reading trades from URL: " + url);
+                throw new HttpRequestException("Unable to read trade data from URL.");
+            }
+
+            using (Stream stream = response.Content.ReadAsStreamAsync().Result)
+            using (StreamReader reader = new StreamReader(stream))
+            {
+                string? line;
+
+                while ((line = reader.ReadLine()) != null)
+                {
+                    tradeData.Add(line);
+                }
+            }
+        }
+
+        return tradeData;
     }
 }
